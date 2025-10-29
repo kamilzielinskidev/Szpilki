@@ -1,0 +1,37 @@
+{
+  "expo": {
+    "name": "szpilki",
+    "slug": "szpilki",
+    "version": "1.0.0",
+    "orientation": "portrait",
+    "scheme": "szpilki",
+    "userInterfaceStyle": "automatic",
+    "newArchEnabled": true,
+    "ios": {
+      "supportsTablet": true,
+      "bundleIdentifier": "com.anonymous.szpilki"
+    },
+    "android": {
+      "adaptiveIcon": {
+        "backgroundColor": "#E6F4FE"
+      },
+      "edgeToEdgeEnabled": true,
+      "predictiveBackGestureEnabled": false,
+      "package": "com.anonymous.szpilki"
+    },
+    "plugins": [
+      "expo-router"
+    ],
+    "experiments": {
+      "typedRoutes": true,
+      "reactCompiler": true
+    },
+    "extra": {
+      "router": {},
+      "eas": {
+        "projectId": "3ae17f4c-caa9-44ec-904b-16d6e2a00311"
+      }
+    },
+    "owner": "kamilzielinskidev"
+  }
+}
