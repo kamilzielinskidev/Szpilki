@@ -4,6 +4,6 @@ import Example from "./Example";
 describe("Example", () => {
   it("renders correctly", () => {
     render(<Example />);
-    expect(screen.getByText("Witamy")).toBeOnTheScreen();
+    expect(screen.getByText("Szpilki app")).toBeOnTheScreen();
   });
 });

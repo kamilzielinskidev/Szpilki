@@ -1,3 +1,8 @@
 {
-  "welcome": "Witamy"
+  "home_title": "Szpilki app",
+  "card_zero": "Brak kart",
+  "card_one": "1 karta",
+  "card_few": "{{count}} karty",
+  "card_many": "{{count}} kart",
+  "konczyna_gorna": "Kończyna górna"
 }

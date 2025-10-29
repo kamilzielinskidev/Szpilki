@@ -1,17 +1,19 @@
 import { Stack } from "expo-router";
-import { useUnistyles } from "react-native-unistyles";
+import { StyleSheet } from "react-native-unistyles";
+
+const styles = StyleSheet.create((theme, rt) => ({
+  container: {
+    backgroundColor: theme.colors.background,
+    paddingTop: rt.insets.top,
+  },
+}));
 
 export default function Layout() {
-  const { rt } = useUnistyles();
-
   return (
     <Stack
       screenOptions={{
         headerShown: false,
-        contentStyle: {
-          marginTop: rt.insets.top,
-          backgroundColor: "transparent",
-        },
+        contentStyle: styles.container,
       }}
     />
   );

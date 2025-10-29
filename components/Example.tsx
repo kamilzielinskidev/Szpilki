@@ -11,5 +11,5 @@ const styles = StyleSheet.create({
 
 export default function Example() {
   const { t } = useTranslation();
-  return <Text style={styles.text}>{t("welcome")}</Text>;
+  return <Text style={styles.text}>{t("home_title")}</Text>;
 }
