@@ -19,9 +19,7 @@
       "predictiveBackGestureEnabled": false,
       "package": "com.anonymous.szpilki"
     },
-    "plugins": [
-      "expo-router"
-    ],
+    "plugins": ["expo-router"],
     "experiments": {
       "typedRoutes": true,
       "reactCompiler": true

@@ -12,9 +12,16 @@ const size = {
 
 const lightTheme = {
   colors: {
-    background: "#FCFAF8",
+    background: "#eff6ff",
     foreground: "#EDEAE6",
-    typography: "#1B140C",
+    card: {
+      background: "#FFFFFF",
+      border: "#bedbff",
+    },
+    typography: {
+      primary: "#1B140C",
+      secondary: "#5C5245",
+    },
     dimmed: "#ECE8E4",
     tint: "#9A734C",
     activeTint: "#1B140C",
@@ -22,29 +29,9 @@ const lightTheme = {
     accents: {
       banana: "#F6E58D",
       pumpkin: "#FFBE76",
-      apple: "#FF7979",
-      grass: "#BADC58",
-      storm: "#686DE0",
-    },
-  },
-  size,
-} as const;
-
-const darkTheme = {
-  colors: {
-    background: "#221A11",
-    foreground: "#332618",
-    typography: "#FFFFFF",
-    dimmed: "#A8A198",
-    tint: "#C9AD92",
-    activeTint: "#FFFFFF",
-    link: "#0C2461",
-    accents: {
-      banana: "#f9CA24",
-      pumpkin: "#F0932B",
-      apple: "#EB4D4B",
-      grass: "#6AB04C",
-      storm: "#4834D4",
+      grass: "#00a63e",
+      apple: "#e7000b",
+      storm: "#155dfc",
     },
   },
   size,
@@ -52,7 +39,6 @@ const darkTheme = {
 
 const appThemes = {
   light: lightTheme,
-  dark: darkTheme,
 };
 
 const breakpoints = {
@@ -74,11 +60,10 @@ declare module "react-native-unistyles" {
 StyleSheet.configure({
   settings: {
     adaptiveThemes: false,
-    initialTheme: "dark",
+    initialTheme: "light",
   },
   themes: {
     light: lightTheme,
-    dark: darkTheme,
   },
   breakpoints,
 });

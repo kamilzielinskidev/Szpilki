@@ -1,8 +1,12 @@
 {
-  "home_title": "Szpilki app",
+  "home_title": "📍 Szpilki",
+  "home_subtitle": "Wybierz temat",
   "card_zero": "Brak kart",
   "card_one": "1 karta",
   "card_few": "{{count}} karty",
   "card_many": "{{count}} kart",
-  "konczyna_gorna": "Kończyna górna"
+  "konczyna_gorna": "Kończyna górna",
+  "flashcard_hint": "Dotknij, aby zobaczyć odpowiedź",
+  "button_correct": "Wiedział_m",
+  "button_wrong": "Nie wiedział_m"
 }
