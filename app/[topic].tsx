@@ -1,10 +1,11 @@
 import AnswerButtons from "@/components/AnswerButtons/AnswerButtons";
 import FlashCard from "@/components/FlashCard/FlashCard";
+import ProgressBar from "@/components/ProgressBar/ProgressBar";
 import { data } from "@/data";
 import { useResult } from "@/hooks/useResult";
 import { useLocalSearchParams } from "expo-router";
 import { useState } from "react";
-import { Text, View } from "react-native";
+import { View } from "react-native";
 import { StyleSheet } from "react-native-unistyles";
 
 const styles = StyleSheet.create((theme) => ({
@@ -87,10 +88,11 @@ export default () => {
         onWrong={handleWrong}
         disabled={!isFlipped}
       />
-      <View>
-        <Text>Poprawne odpowiedzi: {correctAnswersCount}</Text>
-        <Text>Błędne odpowiedzi: {wrongAnswersCount}</Text>
-      </View>
+      <ProgressBar
+        correct={correctAnswersCount}
+        wrong={wrongAnswersCount}
+        total={items.length}
+      />
     </View>
   );
 };

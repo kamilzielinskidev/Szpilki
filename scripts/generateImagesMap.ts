@@ -5,7 +5,6 @@ const __dirname = dirname(new URL(import.meta.url).pathname);
 const imagesDir = path.join(__dirname, "..", "assets", "images");
 
 const files = await fs.readdir(imagesDir);
-console.log({ files });
 
 const imagesMap: Record<string, string> = {};
 

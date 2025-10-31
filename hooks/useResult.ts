@@ -52,5 +52,6 @@ export const useResult = <A extends { id: string }>(items: A[]) => {
     wrongAnswersCount,
     handleCorrectAnswer,
     handleWrongAnswer,
+    results,
   };
 };

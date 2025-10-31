@@ -38,8 +38,6 @@ type Props = {
 };
 
 export default (props: Props) => {
-  console.log({ props });
-
   const { t } = useTranslation();
 
   return (
