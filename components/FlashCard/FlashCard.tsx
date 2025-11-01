@@ -1,25 +1,11 @@
 import { imagesMap } from "@/imagesMap";
 import { Image } from "expo-image";
-import { useState } from "react";
-import { useTranslation } from "react-i18next";
-import { Pressable, Text, View } from "react-native";
+import { Text } from "react-native";
 import { StyleSheet } from "react-native-unistyles";
+import FlashCardCore from "./FlashCardCore";
+import { useTranslation } from "react-i18next";
 
 const styles = StyleSheet.create((theme) => ({
-  card: {
-    backgroundColor: theme.colors.card.background,
-    borderColor: theme.colors.card.border,
-    borderWidth: theme.size.one,
-    borderRadius: theme.size.small,
-    padding: theme.size.medium,
-    alignItems: "center",
-    justifyContent: "center",
-    height: 500,
-  },
-
-  hint: {
-    color: theme.colors.typography.secondary,
-  },
   image: {
     width: 200,
     height: 400,
@@ -41,10 +27,7 @@ type Props = {
 
 export default (props: Props) => {
   const { t } = useTranslation();
-  const [showAnswer, setShowAnswer] = useState(false);
-
   const handlePress = () => {
-    setShowAnswer(!showAnswer);
     props.onClick();
   };
 
@@ -52,24 +35,18 @@ export default (props: Props) => {
 
   if (!imageSource) {
     return (
-      <View style={styles.card}>
-        <Text>Image not found</Text>
-      </View>
+      <FlashCardCore
+        frontContent={<Text>{t("image_not_found")}</Text>}
+        onClick={handlePress}
+      />
     );
   }
 
   return (
-    <Pressable onPress={handlePress}>
-      {showAnswer ? (
-        <View style={styles.card}>
-          <Text style={styles.answer}>{props.answer}</Text>
-        </View>
-      ) : (
-        <View style={styles.card}>
-          <Image source={imageSource} style={styles.image} />
-          <Text style={styles.hint}>{t("flashcard_hint")}</Text>
-        </View>
-      )}
-    </Pressable>
+    <FlashCardCore
+      frontContent={<Image source={imageSource} style={styles.image} />}
+      backContent={<Text style={styles.answer}>{props.answer}</Text>}
+      onClick={handlePress}
+    />
   );
 };

@@ -24,8 +24,6 @@ const styles = StyleSheet.create((theme) => ({
 }));
 
 export default () => {
-  console.log("Render Home");
-
   const { t } = useTranslation();
   const router = useRouter();
 

@@ -1,11 +1,13 @@
 import AnswerButtons from "@/components/AnswerButtons/AnswerButtons";
 import FlashCard from "@/components/FlashCard/FlashCard";
+import FlashCardCore from "@/components/FlashCard/FlashCardCore";
 import ProgressBar from "@/components/ProgressBar/ProgressBar";
 import { data } from "@/data";
-import { useResult } from "@/hooks/useResult";
-import { useLocalSearchParams } from "expo-router";
+import { useFlashcardSession } from "@/hooks/useFlashcardSession";
+import { useLocalSearchParams, useRouter } from "expo-router";
 import { useState } from "react";
-import { View } from "react-native";
+import { useTranslation } from "react-i18next";
+import { Pressable, Text, View } from "react-native";
 import { StyleSheet } from "react-native-unistyles";
 
 const styles = StyleSheet.create((theme) => ({
@@ -14,71 +16,83 @@ const styles = StyleSheet.create((theme) => ({
     paddingRight: theme.size.medium,
     gap: theme.size.large,
   },
-  buttonsContainer: {
-    flexDirection: "row",
-    justifyContent: "space-between",
+  link: {
+    color: theme.colors.link,
     marginTop: theme.size.medium,
-    gap: theme.size.medium,
-  },
-  button: (btn) => ({
-    padding: theme.size.medium,
-    borderRadius: theme.size.small,
-    flex: 1,
-    alignItems: "center",
-    opacity: btn.disabled ? 0.5 : 1,
-  }),
-  buttonText: {
-    color: theme.colors.typography.primary,
     fontWeight: "bold",
   },
-  accentWrong: {
-    backgroundColor: theme.colors.accents.apple,
-  },
-  accentRight: {
-    backgroundColor: theme.colors.accents.grass,
+  textCenter: {
+    textAlign: "center",
   },
 }));
 
 export default () => {
+  const { t } = useTranslation();
   const { topic } = useLocalSearchParams<{ topic: string }>();
-  const [currentFlashcardIndex, setCurrentFlashcardIndex] = useState(0);
+  const router = useRouter();
   const [isFlipped, setIsFlipped] = useState(false);
   const items = data[topic].items;
   const {
-    handleCorrectAnswer,
-    handleWrongAnswer,
-    wrongAnswersCount,
-    correctAnswersCount,
-  } = useResult(items);
+    answer,
+    currentQuestionId,
+    correctCount,
+    wrongCount,
+    status,
+    questionCount,
+    round,
+  } = useFlashcardSession(items);
 
-  const item = items[currentFlashcardIndex];
+  const item = items.find((it) => it.id === currentQuestionId);
+
+  if (!item) {
+    return (
+      <View style={styles.container}>
+        <FlashCardCore
+          noHint
+          frontContent={<Text>{t("no_flashcards")}</Text>}
+        />
+      </View>
+    );
+  }
+
+  if (status === "completed") {
+    return (
+      <View style={styles.container}>
+        <FlashCardCore
+          noHint
+          frontContent={<Text>{t("session_completed")}</Text>}
+        />
+        <Pressable onPress={() => router.push({ pathname: "/" })}>
+          <Text style={[styles.link, styles.textCenter]}>
+            {t("back_to_home")}
+          </Text>
+        </Pressable>
+      </View>
+    );
+  }
 
   const handleFlip = () => {
     if (isFlipped) return;
-
     setIsFlipped(true);
   };
 
-  const nextFlashcard = () => {
-    if (currentFlashcardIndex === items.length - 1) return;
-    setIsFlipped(false);
-    setCurrentFlashcardIndex((prev) => prev + 1);
-  };
-
   const handleCorrect = () => {
-    handleCorrectAnswer(item.id);
-    nextFlashcard();
+    answer(true);
+    setIsFlipped(false);
   };
 
   const handleWrong = () => {
-    handleWrongAnswer(item.id);
-    nextFlashcard();
+    answer(false);
+    setIsFlipped(false);
   };
 
   return (
     <View style={styles.container}>
+      <Pressable onPress={() => router.push({ pathname: "/" })}>
+        <Text style={styles.link}>{t("back_to_home_short")}</Text>
+      </Pressable>
       <FlashCard
-        key={item.id}
+        key={`${item.id}-round-${round}`}
         filePath={item.img}
         answer={item.definition}
         onClick={handleFlip}
@@ -89,9 +103,9 @@ export default () => {
         disabled={!isFlipped}
       />
       <ProgressBar
-        correct={correctAnswersCount}
-        wrong={wrongAnswersCount}
-        total={items.length}
+        correct={correctCount}
+        wrong={wrongCount}
+        total={questionCount}
       />
     </View>
   );

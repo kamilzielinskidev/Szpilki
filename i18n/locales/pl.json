@@ -8,5 +8,10 @@
   "konczyna_gorna": "Kończyna górna",
   "flashcard_hint": "Dotknij, aby zobaczyć odpowiedź",
   "button_correct": "Wiedział_m",
-  "button_wrong": "Nie wiedział_m"
+  "button_wrong": "Nie wiedział_m",
+  "image_not_found": "Obrazek nie znaleziony",
+  "no_flashcards": "Brak fiszek do nauki!",
+  "session_completed": "Sesja zakończona!",
+  "back_to_home_short": "🏠 Powrót",
+  "back_to_home": "Powrót do ekranu głównego"
 }

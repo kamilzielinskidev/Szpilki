@@ -1,140 +1,107 @@
-type FlashcardResponse =
+import { objectEntries, objectValues } from "@/utils/common";
+
+type FlashcardStatus =
   | {
-      isAnswered: false;
+      answered: false;
     }
   | {
-      isAnswered: true;
-      isCorrect: boolean;
+      answered: true;
+      correct: boolean;
     };
 
-export type FlashcardRound = Record<string, FlashcardResponse>;
+type Flashcards<A extends string> = Record<A, FlashcardStatus>;
 
-export type FlashcardSession = FlashcardRound[];
-
-export const of = <A extends string, B extends { id: A }>(items: B[]) => {
-  const initialRound = items.reduce<FlashcardRound>((acc, item) => {
-    acc[item.id] = { isAnswered: false };
-    return acc;
-  }, {});
-
-  return [initialRound];
+const of = <A extends string, B extends { id: A }>(items: B[]) => {
+  return items.reduce((acc, item) => {
+    return { ...acc, [item.id]: { answered: false } };
+  }, {} as Flashcards<B["id"]>);
 };
 
-export const last = (session: FlashcardSession) => {
-  const currentRound = session.at(-1);
-  if (!currentRound) {
-    throw new Error("FlashcardsSession has no rounds");
-  }
-  return currentRound;
-};
-
-const answeredPredicate = (response: FlashcardResponse) => {
-  return response.isAnswered === true;
-};
-
-export const isRoundAnswered = (round: FlashcardRound) =>
-  Object.values(round).every(answeredPredicate);
-
-export const isRoundComplete = (round: FlashcardRound) =>
-  Object.values(round).every(
-    (response) => answeredPredicate(response) && response.isCorrect === true
+const shuffle = <A extends string>(session: Flashcards<A>) => {
+  const allAnswered = objectValues(session).every(
+    (status) => status.answered === true
   );
 
-/**
- * Returns a new round based on the previous one + 10% chance of repeating correct answers.
- */
-export const newRoundOf = (round: FlashcardRound) => {
-  if (!isRoundAnswered(round)) {
-    throw new Error("Current round is not fully answered");
+  if (!allAnswered) {
+    throw new Error("All flashcards must be answered");
   }
 
-  return Object.entries(round).reduce<FlashcardRound>((acc, [id, response]) => {
-    if (!response.isAnswered) {
-      throw new Error("Unanswered flashcard in answered round");
+  const newSession = objectEntries(session).reduce((acc, [id, status]) => {
+    if (status.answered && status.correct === false) {
+      return { ...acc, [id]: { answered: false } };
     }
+    return acc;
+  }, {} as Flashcards<A>);
 
-    if (response.isCorrect) {
-      const shouldRepeat = Math.random() < 0.1;
-
-      return {
-        ...acc,
-        [id]: shouldRepeat ? { isAnswered: false } : response,
-      };
-    }
-
-    return { ...acc, [id]: { isAnswered: false } };
-  }, {});
+  return newSession;
 };
 
-export const getUnansweredFlashcardId = (round: FlashcardRound) => {
-  const entry = Object.entries(round)
-    .find(([, response]) => !response.isAnswered)
-    ?.at(0);
-
-  if (!entry) {
-    return null;
-  }
-
-  return entry as string;
-};
-
-/**
- * If last round is complete, returns null.
- * If all flashcards are answered, creates a new round and returns the [firstUnansweredFlashcardId, newSession].
- * Otherwise, returns the first unanswered flashcard id from the last round.
- */
-export const getNextFlashcardId = (session: FlashcardSession) => {
-  const currentRound = last(session);
-  if (isRoundComplete(currentRound)) {
-    return null;
-  }
-  if (isRoundAnswered(currentRound)) {
-    const newRound = newRoundOf(currentRound);
-    const firstUnansweredId = getUnansweredFlashcardId(newRound);
-
-    if (!firstUnansweredId) {
-      throw new Error("No unanswered flashcard found in new round");
-    }
-
-    return [
-      firstUnansweredId,
-      [...session, newRound] as FlashcardSession,
-    ] as const;
-  }
-
-  const firstUnansweredId = getUnansweredFlashcardId(currentRound);
-
-  if (!firstUnansweredId) {
-    throw new Error("No unanswered flashcard found in current round");
-  }
-
-  return [firstUnansweredId, session] as const;
-};
-
-/**
- * Returns a new session with the answered flashcard updated.
- */
-export const answerFlashcard = (
-  session: FlashcardSession,
-  flashcardId: string,
-  isCorrect: boolean
+const answer = <A extends string, B extends Flashcards<A>>(
+  session: B,
+  id: A,
+  correct: boolean
 ) => {
-  const currentRound = last(session);
-  const flashcard = currentRound[flashcardId];
-  if (!flashcard) {
-    throw new Error(
-      `Flashcard ${flashcardId} does not exist in the current round`
-    );
+  const flashcardStatus = session[id];
+
+  if (!flashcardStatus) {
+    throw new Error(`Flashcard with id ${id} does not exist in the session`);
   }
 
-  if (flashcard.isAnswered) {
-    throw new Error(`Flashcard ${flashcardId} has already been answered`);
+  if (flashcardStatus.answered) {
+    throw new Error(`Flashcard with id ${id} has already been answered`);
   }
 
-  const updatedRound: FlashcardRound = {
-    ...currentRound,
-    [flashcardId]: { isAnswered: true, isCorrect },
-  };
+  return {
+    ...session,
+    [id]: { answered: true, correct },
+  } as B;
+};
 
-  return [...session.slice(0, -1), updatedRound] as FlashcardSession;
+const getCorrectCount = <A extends string>(session: Flashcards<A>) => {
+  return objectValues(session).filter(
+    (status) => status.answered && status.correct === true
+  ).length;
+};
+
+const getWrongCount = <A extends string>(session: Flashcards<A>) => {
+  return objectValues(session).filter(
+    (status) => status.answered && status.correct === false
+  ).length;
+};
+
+const getSessionStatus = <A extends string>(session: Flashcards<A>) => {
+  const allCorrect = objectValues(session).every(
+    (status) => status.answered && status.correct === true
+  );
+
+  if (allCorrect) {
+    return "completed";
+  }
+
+  const allAnswered = objectValues(session).every(
+    (status) => status.answered === true
+  );
+
+  if (allAnswered) {
+    return "answered";
+  }
+
+  const allUnanswered = objectValues(session).every(
+    (status) => status.answered === false
+  );
+
+  if (allUnanswered) {
+    return "fresh";
+  }
+
+  return "inprogress";
+};
+
+export default {
+  of,
+  shuffle,
+  answer,
+  getCorrectCount,
+  getWrongCount,
+  getSessionStatus,
 };

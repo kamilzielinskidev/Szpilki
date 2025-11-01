@@ -1,235 +1,132 @@
-import {
-  FlashcardSession,
-  last,
-  isRoundAnswered,
-  isRoundComplete,
-  of,
-  newRoundOf,
-  FlashcardRound,
-  getUnansweredFlashcardId,
-  getNextFlashcardId,
-  answerFlashcard,
-} from "./FlashcardsSession";
+import FlashcardsSession from "./FlashcardsSession";
 
 describe("FlashcardsSession", () => {
   describe("of", () => {
-    it("creates a FlashcardsSession from a list of flashcards", () => {
-      const flashcards = [{ id: "a" }, { id: "b" }, { id: "c" }];
+    it("creates an instance of FlashcardsSession", () => {
+      const items = [{ id: "a1" }, { id: "b2" }, { id: "c3" }];
+      const session = FlashcardsSession.of(items);
 
-      expect(of(flashcards)).toEqual([
-        {
-          a: { isAnswered: false },
-          b: { isAnswered: false },
-          c: { isAnswered: false },
-        },
-      ]);
-    });
-  });
-
-  describe("last", () => {
-    it("returns the current round of the session", () => {
-      const session: FlashcardSession = [
-        {
-          a: { isAnswered: false },
-          b: { isAnswered: false },
-        },
-        {
-          a: { isAnswered: true, isCorrect: true },
-          b: { isAnswered: false },
-        },
-      ];
-
-      expect(last(session)).toEqual({
-        a: { isAnswered: true, isCorrect: true },
-        b: { isAnswered: false },
+      expect(session).toEqual({
+        a1: { answered: false },
+        b2: { answered: false },
+        c3: { answered: false },
       });
     });
   });
 
-  describe("isRoundAnswered", () => {
-    it("returns true if all flashcards in the round are answered", () => {
-      const round = {
-        a: { isAnswered: true, isCorrect: false },
-        b: { isAnswered: true, isCorrect: true },
-      };
-
-      expect(isRoundAnswered(round)).toBe(true);
-    });
-  });
-
-  describe("isSessionComplete", () => {
-    it("returns true if all flashcards in the current session are answered correctly", () => {
-      const session: FlashcardRound = {
-        a: { isAnswered: true, isCorrect: true },
-        b: { isAnswered: true, isCorrect: true },
-      };
-
-      expect(isRoundComplete(session)).toBe(true);
-    });
-    it("returns false if any flashcard in the current session is not answered correctly or not answered", () => {
-      const session1: FlashcardRound = {
-        a: { isAnswered: true, isCorrect: false },
-        b: { isAnswered: true, isCorrect: true },
-      };
-
-      expect(isRoundComplete(session1)).toBe(false);
-    });
-  });
-
-  describe("getUnansweredFlashcardId", () => {
-    it("returns the id of the first unanswered flashcard", () => {
-      const round: FlashcardRound = {
-        a: { isAnswered: true, isCorrect: true },
-        b: { isAnswered: false },
-        c: { isAnswered: true, isCorrect: true },
-      };
-
-      expect(getUnansweredFlashcardId(round)).toBe("b");
-    });
-
-    it("returns null if all flashcards are answered", () => {
-      const round: FlashcardRound = {
-        a: { isAnswered: true, isCorrect: true },
-        b: { isAnswered: true, isCorrect: true },
-      };
-
-      expect(getUnansweredFlashcardId(round)).toBe(null);
-    });
-  });
-
-  describe("newRoundOf", () => {
-    it("throws an error if the current round is not fully answered", () => {
-      const session: FlashcardRound = {
-        a: { isAnswered: true, isCorrect: true },
-        b: { isAnswered: false },
-      };
-
-      expect(() => newRoundOf(session)).toThrow(
-        "Current round is not fully answered"
+  describe("shuffle", () => {
+    it("throws if any of the flashcards is unanswered", () => {
+      const session = FlashcardsSession.of([
+        { id: "a1" },
+        { id: "b2" },
+        { id: "c3" },
+      ]);
+      expect(() => FlashcardsSession.shuffle(session)).toThrow(
+        "All flashcards must be answered"
       );
     });
 
-    it("creates a new round based on the last round's answers", () => {
-      jest
-        .spyOn(Math, "random")
-        .mockReturnValueOnce(0.5)
-        .mockReturnValueOnce(0.09)
-        .mockReturnValueOnce(0.5);
-
-      const session: FlashcardRound = {
-        a: { isAnswered: true, isCorrect: true },
-        b: { isAnswered: true, isCorrect: false },
-        c: { isAnswered: true, isCorrect: true },
-        d: { isAnswered: true, isCorrect: true },
+    it("returns a new flashcards set that contains only wrongly answered flashcards and resets their status to unanswered", () => {
+      const initialSession = {
+        a1: { answered: true, correct: true },
+        b2: { answered: true, correct: false },
+        c3: { answered: true, correct: false },
       };
 
-      expect(newRoundOf(session)).toEqual({
-        a: { isAnswered: true, isCorrect: true },
-        b: { isAnswered: false },
-        c: { isAnswered: false },
-        d: { isAnswered: true, isCorrect: true },
+      const newSession = FlashcardsSession.shuffle(initialSession);
+
+      expect(newSession).toEqual({
+        b2: { answered: false },
+        c3: { answered: false },
       });
     });
   });
 
-  describe("getNextFlashcardId", () => {
-    it("returns null if last round is complete", () => {
-      const session: FlashcardSession = [
-        {
-          a: { isAnswered: true, isCorrect: true },
-          b: { isAnswered: true, isCorrect: true },
-        },
-      ];
-
-      expect(getNextFlashcardId(session)).toBeNull();
+  describe("answer", () => {
+    it("throws if flashcard id does not exist in the session", () => {
+      const session = FlashcardsSession.of([{ id: "a1" }, { id: "b2" }]);
+      expect(() =>
+        // NOTE: casting to any to simulate invalid id
+        FlashcardsSession.answer(session, "c3" as any, true)
+      ).toThrow("Flashcard with id c3 does not exist in the session");
     });
-
-    it("returns the first unanswered flashcard id from the last round", () => {
-      const session: FlashcardSession = [
-        {
-          a: { isAnswered: true, isCorrect: true },
-          b: { isAnswered: false },
-        },
-      ];
-
-      expect(getNextFlashcardId(session)).toEqual(["b", session]);
+    it("throws if flashcard has already been answered", () => {
+      const session = {
+        a1: { answered: true, correct: true },
+        b2: { answered: false },
+      };
+      expect(() => FlashcardsSession.answer(session, "a1", false)).toThrow(
+        "Flashcard with id a1 has already been answered"
+      );
     });
-
-    it("creates a new round and returns the first unanswered flashcard id from the new round", () => {
-      jest
-        .spyOn(Math, "random")
-        .mockReturnValueOnce(0)
-        .mockReturnValueOnce(0.5);
-
-      const session: FlashcardSession = [
-        {
-          a: { isAnswered: true, isCorrect: true },
-          b: { isAnswered: true, isCorrect: true },
-          c: { isAnswered: true, isCorrect: false },
-        },
-      ];
-
-      expect(getNextFlashcardId(session)).toEqual([
-        "a",
-        [
-          {
-            a: { isAnswered: true, isCorrect: true },
-            b: { isAnswered: true, isCorrect: true },
-            c: { isAnswered: true, isCorrect: false },
-          },
-          {
-            a: { isAnswered: false },
-            b: { isAnswered: true, isCorrect: true },
-            c: { isAnswered: false },
-          },
-        ],
-      ]);
+    it("marks the flashcard as answered and updates correcttness", () => {
+      const session = FlashcardsSession.of([{ id: "a1" }, { id: "b2" }]);
+      const updatedSession = FlashcardsSession.answer(session, "b2", true);
+      expect(updatedSession).toEqual({
+        a1: { answered: false },
+        b2: { answered: true, correct: true },
+      });
     });
   });
 
-  describe("answerFlashcard", () => {
-    it("throws an error if trying to answer a flashcard that does not exist", () => {
-      const session: FlashcardSession = [
-        {
-          a: { isAnswered: false },
-          b: { isAnswered: false },
-        },
-      ];
+  describe("getCorrectCount", () => {
+    it("returns the number of correctly answered flashcards", () => {
+      const session = {
+        a1: { answered: true, correct: true },
+        b2: { answered: true, correct: false },
+        c3: { answered: true, correct: true },
+        d4: { answered: false },
+      } as const;
 
-      expect(() => answerFlashcard(session, "c", false)).toThrow(
-        "Flashcard c does not exist in the current round"
-      );
+      const correctCount = FlashcardsSession.getCorrectCount(session);
+      expect(correctCount).toBe(2);
     });
+  });
 
-    it("throws an error if trying to answer a flashcard that is already answered", () => {
-      const session: FlashcardSession = [
-        {
-          a: { isAnswered: true, isCorrect: true },
-          b: { isAnswered: false },
-        },
-      ];
+  describe("getWrongCount", () => {
+    it("returns the number of wrongly answered flashcards", () => {
+      const session = {
+        a1: { answered: true, correct: true },
+        b2: { answered: true, correct: false },
+        c3: { answered: true, correct: false },
+        d4: { answered: false },
+      } as const;
 
-      expect(() => answerFlashcard(session, "a", false)).toThrow(
-        "Flashcard a has already been answered"
-      );
+      const wrongCount = FlashcardsSession.getWrongCount(session);
+      expect(wrongCount).toBe(2);
     });
+  });
 
-    it("records the answer for a flashcard in the current round", () => {
-      const session: FlashcardSession = [
-        {
-          a: { isAnswered: false },
-          b: { isAnswered: false },
-        },
-      ];
+  describe("getSessionStatus", () => {
+    it('returns "completed" if all flashcards are answered correctly', () => {
+      const session = {
+        a1: { answered: true, correct: true },
+        b2: { answered: true, correct: true },
+        c3: { answered: true, correct: true },
+      } as const;
 
-      const updatedSession = answerFlashcard(session, "a", false);
+      const status = FlashcardsSession.getSessionStatus(session);
+      expect(status).toBe("completed");
+    });
+    it('returns "answered" if all flashcards are answered but not all correctly', () => {
+      const session = {
+        a1: { answered: true, correct: true },
+        b2: { answered: true, correct: false },
+        c3: { answered: true, correct: true },
+      } as const;
 
-      expect(updatedSession).toEqual([
-        {
-          a: { isAnswered: true, isCorrect: false },
-          b: { isAnswered: false },
-        },
-      ]);
+      const status = FlashcardsSession.getSessionStatus(session);
+      expect(status).toBe("answered");
+    });
+    it('returns "inprogress" if there are still unanswered flashcards', () => {
+      const session = {
+        a1: { answered: true, correct: true },
+        b2: { answered: false },
+        c3: { answered: true, correct: false },
+      } as const;
+
+      const status = FlashcardsSession.getSessionStatus(session);
+      expect(status).toBe("inprogress");
     });
   });
 });
